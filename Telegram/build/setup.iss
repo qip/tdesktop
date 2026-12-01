@@ -3,7 +3,7 @@
 #define MyAppGroupName "64Gram Desktop"
 #define MyAppPublisher "64Gram"
 #define MyAppURL "https://github.com/TDesktop-x64"
-#define MyAppExeName "64Gram.exe"
+#define MyAppExeName "Telegram.exe"
 #define MyAppId "9DB6C981-7FD2-41B5-AEF2-20C933FD3F21"
 #define CurrentYear GetDateTimeString('yyyy','','')
 
@@ -160,7 +160,6 @@ var ResultCode: Integer;
 begin
   if CurStep = ssPostInstall then
   begin
-    Exec(ExpandConstant('{app}\Updater.exe'), '-migrate', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
     HasNewKey := RegKeyExists(HKEY_CURRENT_USER, 'Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\{{#MyAppId}}_is1') or RegKeyExists(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{{#MyAppId}}_is1');
     HasOldKey := RegKeyExists(HKEY_LOCAL_MACHINE, 'SOFTWARE\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\{{#MyAppId}}_is1') or RegKeyExists(HKEY_LOCAL_MACHINE, 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{{#MyAppId}}_is1');
     UserDesktopLnk := ExpandFileName(GetShellFolderByCSIDL(CSIDL_DESKTOPDIRECTORY, False) + '\{#MyAppShortName}.lnk');

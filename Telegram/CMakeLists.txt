@@ -3026,7 +3026,12 @@ else()
         set(bundle_identifier "com.tdesktop.Telegram")
     endif()
     set(bundle_entitlements "Telegram.entitlements")
-    set(output_name "64Gram")
+    if (WIN32)
+        # This fork keeps the Windows binary named Telegram.exe.
+        set(output_name "Telegram")
+    else()
+        set(output_name "64Gram")
+    endif()
 endif()
 
 if (CMAKE_GENERATOR STREQUAL Xcode)

@@ -443,7 +443,6 @@ bool update() {
 	dirs.push_back(updDir);
 
 	deque<wstring> from, to, forcedirs;
-	auto renamed = false;
 
 	do {
 		wstring dir = dirs.front();
@@ -484,13 +483,11 @@ bool update() {
 					writeLog(L"Error: bad update, has Updater.exe! '" + tofname + L"' equal '" + updaterName + L"'");
 					delFolder();
 					return false;
-				} else if (equal(tofname, updateTo + L"64Gram.exe")) {
-					if (equal(exeName, L"Telegram.exe") || equal(exeName, L"64Gram.exe")) {
-						renamed = true;
-					} else {
-						tofname = updateTo + exeName;
-					}
-				} else if (equal(tofname, updateTo + L"Telegram.exe") && exeName != L"Telegram.exe") {
+				} else if ((equal(tofname, updateTo + L"Telegram.exe")
+						|| equal(tofname, updateTo + L"64Gram.exe"))
+					&& !equal(tofname, updateTo + exeName)) {
+					// Keep the running executable's name, Telegram.exe by
+					// default, whichever name the update package uses.
 					wstring fullBinaryPath = updateTo + exeName;
 					writeLog(L"Target binary found: '" + tofname + L"', changing to '" + fullBinaryPath + L"'");
 					tofname = fullBinaryPath;
@@ -572,12 +569,6 @@ bool update() {
 		} while (!copyResult);
 	}
 
-	if (renamed) {
-		exeName = L"64Gram.exe";
-		if (!MigrateInstalledName()) {
-			writeLog(L"Executable name migration needs a retry.");
-		}
-	}
 	writeLog(L"Update succeed! Clearing folder..");
 	delFolder();
 	return true;
@@ -884,14 +875,14 @@ int APIENTRY wWinMain(HINSTANCE instance, HINSTANCE prevInstance, LPWSTR cmdPara
 				exeName = args[i];
 				for (int j = 0, l = exeName.size(); j < l; ++j) {
 					if (exeName[j] == L'/' || exeName[j] == L'\\') {
-						exeName = L"64Gram.exe";
+						exeName = L"Telegram.exe";
 						break;
 					}
 				}
 			}
 		}
 		if (exeName.empty()) {
-			exeName = L"64Gram.exe";
+			exeName = L"Telegram.exe";
 		}
 		if (!processArgumentsValid) {
 			writeLog(L"Invalid update process arguments; "
