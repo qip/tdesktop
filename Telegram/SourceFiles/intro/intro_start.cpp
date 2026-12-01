@@ -7,13 +7,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "intro/intro_start.h"
 
-#include "lang/lang_keys.h"
-#include "intro/intro_qr.h"
 #include "intro/intro_phone.h"
-#include "ui/widgets/buttons.h"
-#include "ui/widgets/labels.h"
+#include "intro/intro_qr.h"
+#include "lang/lang_keys.h"
 #include "main/main_account.h"
 #include "main/main_app_config.h"
+#include "ui/widgets/buttons.h"
+#include "ui/widgets/labels.h"
 
 namespace Intro {
 namespace details {
@@ -24,7 +24,7 @@ StartWidget::StartWidget(
 	not_null<Data*> data)
 : Step(parent, account, data, true) {
 	setMouseTracking(true);
-	setTitleText(rpl::single(u"64Gram Desktop"_q));
+	setTitleText(rpl::single(u"64Gram"_q));
 	setDescriptionText(tr::lng_intro_about2());
 	show();
 }

@@ -2,10 +2,13 @@ name: MacOS.
 
 on:
   push:
-    # Pushes to the canary branches run only canary.yml, see there.
+    # Pushes to the canary or private-ci branches run their own workflows.
     branches-ignore:
       - public-canary
       - private-canary
+      - 'private-ci/**'
+      - 'private-ci-*'
+      - 'win7-gate-*'
     paths-ignore:
       - 'docs/**'
       - '**.md'
@@ -145,7 +148,7 @@ jobs:
         run: |
           cd $REPO_NAME/out/Release
           mkdir artifact
-          mv Telegram.app artifact/
+          mv 64Gram.app artifact/
           mv Updater artifact/
       - uses: actions/upload-artifact@v7
         if: env.UPLOAD_ARTIFACT == 'true'

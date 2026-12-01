@@ -1,4 +1,4 @@
-﻿/*
+/*
 This file is part of Telegram Desktop,
 the official desktop application for the Telegram messaging service.
 
@@ -20,10 +20,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 // used in Updater.cpp and Setup.iss for Windows
 constexpr auto AppId = "{9DB6C981-7FD2-41B5-AEF2-20C933FD3F21}"_cs;
 constexpr auto AppNameOld = "Telegram Win (Unofficial)"_cs;
-constexpr auto AppName = "64Gram Desktop"_cs;
+constexpr auto AppName = "64Gram"_cs;
 constexpr auto AppFile = "64Gram"_cs;
-constexpr auto AppVersion = 1002010;
-constexpr auto AppVersionStr = "1.2.10";
+constexpr auto AppVersion = 1002014;
+constexpr auto AppVersionStr = "1.2.14";
 constexpr auto AppBetaVersion = false;
 constexpr auto AppAlphaVersion = TDESKTOP_ALPHA_VERSION;
-constexpr auto UpstreamVersion = "7.2.9";
+constexpr auto UpstreamVersion = "7.4.7";

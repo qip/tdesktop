@@ -1,8 +1,9 @@
 #define MyAppShortName "64Gram"
-#define MyAppName "64Gram Desktop"
+#define MyAppName "64Gram"
+#define MyAppGroupName "64Gram Desktop"
 #define MyAppPublisher "64Gram"
 #define MyAppURL "https://github.com/TDesktop-x64"
-#define MyAppExeName "Telegram.exe"
+#define MyAppExeName "64Gram.exe"
 #define MyAppId "9DB6C981-7FD2-41B5-AEF2-20C933FD3F21"
 #define CurrentYear GetDateTimeString('yyyy','','')
 
@@ -19,12 +20,12 @@ AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
 DefaultDirName={userappdata}\{#MyAppName}
-DefaultGroupName={#MyAppName}
+DefaultGroupName={#MyAppGroupName}
 AllowNoIcons=yes
 OutputDir={#ReleasePath}
 SetupIconFile={#SourcePath}..\Resources\art\icon256.ico
 UninstallDisplayName={#MyAppName}
-UninstallDisplayIcon={app}\Telegram.exe
+UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma
 SolidCompression=yes
 DisableStartupPrompt=yes
@@ -77,8 +78,9 @@ Name: "ua";      MessagesFile: "compiler:Languages\Ukrainian.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-Source: "{#ReleasePath}\Telegram.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#ReleasePath}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#ReleasePath}\Updater.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#ReleasePath}\{#ModulesFolder}\TelegramWidgetHelper.exe"; DestDir: "{app}\{#ModulesFolder}"; Flags: ignoreversion
 #if MyBuildTarget != "winarm"
 Source: "{#ReleasePath}\{#ModulesFolder}\d3d\d3dcompiler_47.dll"; DestDir: "{app}\{#ModulesFolder}\d3d"; Flags: ignoreversion
 #endif
@@ -96,6 +98,16 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChang
 Type: files; Name: "{app}\data"
 Type: files; Name: "{app}\data_config"
 Type: files; Name: "{app}\log.txt"
+Type: files; Name: "{app}\log_start0.txt"
+Type: files; Name: "{app}\log_start1.txt"
+Type: files; Name: "{app}\log_start2.txt"
+Type: files; Name: "{app}\log_start3.txt"
+Type: files; Name: "{app}\log_start4.txt"
+Type: files; Name: "{app}\log_start5.txt"
+Type: files; Name: "{app}\log_start6.txt"
+Type: files; Name: "{app}\log_start7.txt"
+Type: files; Name: "{app}\log_start8.txt"
+Type: files; Name: "{app}\log_start9.txt"
 Type: filesandordirs; Name: "{app}\DebugLogs"
 Type: filesandordirs; Name: "{app}\tupdates"
 Type: filesandordirs; Name: "{app}\tdata"
@@ -106,6 +118,16 @@ Type: dirifempty; Name: "{app}"
 Type: files; Name: "{userappdata}\{#MyAppName}\data"
 Type: files; Name: "{userappdata}\{#MyAppName}\data_config"
 Type: files; Name: "{userappdata}\{#MyAppName}\log.txt"
+Type: files; Name: "{userappdata}\{#MyAppName}\log_start0.txt"
+Type: files; Name: "{userappdata}\{#MyAppName}\log_start1.txt"
+Type: files; Name: "{userappdata}\{#MyAppName}\log_start2.txt"
+Type: files; Name: "{userappdata}\{#MyAppName}\log_start3.txt"
+Type: files; Name: "{userappdata}\{#MyAppName}\log_start4.txt"
+Type: files; Name: "{userappdata}\{#MyAppName}\log_start5.txt"
+Type: files; Name: "{userappdata}\{#MyAppName}\log_start6.txt"
+Type: files; Name: "{userappdata}\{#MyAppName}\log_start7.txt"
+Type: files; Name: "{userappdata}\{#MyAppName}\log_start8.txt"
+Type: files; Name: "{userappdata}\{#MyAppName}\log_start9.txt"
 Type: filesandordirs; Name: "{userappdata}\{#MyAppName}\DebugLogs"
 Type: filesandordirs; Name: "{userappdata}\{#MyAppName}\tupdates"
 Type: filesandordirs; Name: "{userappdata}\{#MyAppName}\tdata"
@@ -138,6 +160,7 @@ var ResultCode: Integer;
 begin
   if CurStep = ssPostInstall then
   begin
+    Exec(ExpandConstant('{app}\Updater.exe'), '-migrate', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
     HasNewKey := RegKeyExists(HKEY_CURRENT_USER, 'Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\{{#MyAppId}}_is1') or RegKeyExists(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{{#MyAppId}}_is1');
     HasOldKey := RegKeyExists(HKEY_LOCAL_MACHINE, 'SOFTWARE\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\{{#MyAppId}}_is1') or RegKeyExists(HKEY_LOCAL_MACHINE, 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{{#MyAppId}}_is1');
     UserDesktopLnk := ExpandFileName(GetShellFolderByCSIDL(CSIDL_DESKTOPDIRECTORY, False) + '\{#MyAppShortName}.lnk');
