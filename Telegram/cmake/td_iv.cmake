@@ -170,6 +170,18 @@ PRIVATE
     desktop-app::lib_spellcheck
 )
 
+# cmark-gfm is added as a plain subproject, so it misses the /utf-8 that
+# the common options give every other target. Without it MSVC reads its
+# sources in the system code page and, on non-Latin locales (936 etc.),
+# fails with C4819 treated as an error.
+if (MSVC)
+    foreach (cmark_gfm_target libcmark-gfm_static libcmark-gfm-extensions_static)
+        if (TARGET ${cmark_gfm_target})
+            target_compile_options(${cmark_gfm_target} PRIVATE /utf-8)
+        endif()
+    endforeach()
+endif()
+
 target_include_directories(td_iv
 PUBLIC
     ${src_loc}
