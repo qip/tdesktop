@@ -43,6 +43,11 @@ block(SCOPE_FOR VARIABLES)
     if (NOT DEFINED can_fetch)
         set(can_fetch "")
     endif()
+    if (MSVC)
+        # zstd enables ASM, which CMake 4.1+ flags under -Werror=dev when
+        # MSVC would act as the assembler. Keep that, MSVC builds no .S here.
+        set(CMAKE_POLICY_DEFAULT_CMP0194 OLD)
+    endif()
     FetchContent_MakeAvailable(update_zstd)
     if (CMAKE_C_COMPILER_ARG1 AND CMAKE_ASM_COMPILER STREQUAL CMAKE_C_COMPILER)
         # Compile assembly through the complete C command, including wrappers.
