@@ -6,6 +6,14 @@
 
 cmake_minimum_required(VERSION 3.25...3.31)
 
+# CMake 4.5 reports directory scope commands such as add_definitions under
+# -Wdev, and run_cmake.py passes -Werror=dev, so third-party subprojects that
+# use them (zstd) fail to configure. Set before any module is included, as
+# functions keep the diagnostic state they were defined with.
+if (CMAKE_VERSION VERSION_GREATER_EQUAL 4.5)
+    cmake_diagnostic(DEMOTE CMD_NON_TARGET_DIRECTIVE IGNORE)
+endif()
+
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 include(cmake/validate_special_target.cmake)
