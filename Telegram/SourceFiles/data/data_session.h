@@ -1264,6 +1264,10 @@ private:
 	rpl::event_stream<SentToScheduled> _sentToScheduled;
 	rpl::event_stream<SentFromScheduled> _sentFromScheduled;
 
+	// Must be declared before _chatsList: its initializer subscribes to
+	// maxPinnedChatsLimitValue(), which reads this stream right away.
+	rpl::event_stream<> _pinnedLimitChanges;
+
 	Dialogs::MainList _chatsList;
 	Dialogs::IndexedList _contactsList;
 	Dialogs::IndexedList _contactsNoChatsList;
@@ -1471,7 +1475,6 @@ private:
 	// Saved pins whose History was not loaded yet. Kept so that a chat which
 	// simply is not in memory does not silently lose its pin.
 	QVector<uint64> _unresolvedLocalPins;
-	rpl::event_stream<> _pinnedLimitChanges;
 	rpl::lifetime _lifetime;
 
 };
