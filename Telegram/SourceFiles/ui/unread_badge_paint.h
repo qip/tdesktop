@@ -35,9 +35,6 @@ struct UnreadBadgeStyle {
 	style::font font;
 };
 
-// Baseline of the counter text, from the top of the badge.
-[[nodiscard]] int UnreadBadgeTextBaseline(const UnreadBadgeStyle &st);
-
 [[nodiscard]] QSize CountUnreadBadgeSize(
 	const QString &unreadCount,
 	const UnreadBadgeStyle &st,
