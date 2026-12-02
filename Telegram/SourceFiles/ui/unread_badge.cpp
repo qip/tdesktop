@@ -151,8 +151,7 @@ void UnreadBadge::setText(const QString &text, bool active) {
 }
 
 int UnreadBadge::textBaseline() const {
-	const auto st = Dialogs::Ui::UnreadBadgeStyle();
-	return ((st.size - st.font->height) / 2) + st.font->ascent;
+	return UnreadBadgeTextBaseline(Dialogs::Ui::UnreadBadgeStyle());
 }
 
 void UnreadBadge::paintEvent(QPaintEvent *e) {

@@ -142,6 +142,20 @@ UnreadBadgeStyle::UnreadBadgeStyle()
 , font(st::dialogsUnreadFont) {
 }
 
+int UnreadBadgeTextBaseline(const UnreadBadgeStyle &st) {
+	if (st.textTop) {
+		return st.textTop + st.font->ascent;
+	}
+	// Center the digits (cap height), not the line box. With a custom font
+	// family lib_ui keeps the Open Sans ascent but shrinks the line height,
+	// so centering the line box puts the digits a pixel below the middle.
+	// For Open Sans both ways give the same baseline at every badge size.
+	const auto capHeight = QFontMetricsF(st.font->f).capHeight();
+	return (capHeight > 0.)
+		? int(base::SafeRound((st.size + capHeight) / 2.))
+		: ((st.size - st.font->height) / 2 + st.font->ascent);
+}
+
 QSize CountUnreadBadgeSize(
 		const QString &unreadCount,
 		const UnreadBadgeStyle &st,
@@ -179,14 +193,16 @@ QRect PaintUnreadBadge(
 	const auto badge = QRect(unreadRectLeft, unreadRectTop, unreadRectWidth, unreadRectHeight);
 	PaintUnreadBadge(p, badge, st);
 
-	const auto textTop = st.textTop ? st.textTop : (unreadRectHeight - st.font->height) / 2;
 	p.setFont(st.font);
 	p.setPen(st.active
 		? st::dialogsUnreadFgActive
 		: st.selected
 		? st::dialogsUnreadFgOver
 		: st::dialogsUnreadFg);
-	p.drawText(unreadRectLeft + (unreadRectWidth - unreadWidth) / 2, unreadRectTop + textTop + st.font->ascent, text);
+	p.drawText(
+		unreadRectLeft + (unreadRectWidth - unreadWidth) / 2,
+		unreadRectTop + UnreadBadgeTextBaseline(st),
+		text);
 
 	return badge;
 }
