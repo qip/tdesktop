@@ -149,7 +149,7 @@ jobs:
         run: |
           cd $REPO_NAME/out/Release
           mkdir artifact
-          mv 64Gram.app artifact/
+          mv Telegram.app artifact/
           mv Updater artifact/
       - uses: actions/upload-artifact@v7
         if: env.UPLOAD_ARTIFACT == 'true'
@@ -168,6 +168,6 @@ jobs:
           # -y keeps the symlinks inside the .app bundle intact, -MM fails
           # instead of silently leaving out a missing input.
           cd $REPO_NAME/out/Release/artifact
-          zip -r -y -q -MM $GITHUB_WORKSPACE/Telegram-macos-arm64.zip 64Gram.app Updater
+          zip -r -y -q -MM $GITHUB_WORKSPACE/Telegram-macos-arm64.zip Telegram.app Updater
           cd $GITHUB_WORKSPACE
           bash "$REPO_NAME/.github/scripts/publish-dev-build.sh" Telegram-macos-arm64.zip

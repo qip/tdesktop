@@ -369,5 +369,5 @@ jobs:
 
       - name: Verify build.
         run: |
-          test -f $REPO_NAME/out/Debug/64Gram.app/Contents/MacOS/64Gram
+          test -f $REPO_NAME/out/Debug/Telegram.app/Contents/MacOS/Telegram
           echo "macOS ${{ matrix.arch }} Debug build succeeded."

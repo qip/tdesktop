@@ -132,7 +132,7 @@ def resource_content(path):
 
 
 def assemble(builds, destination, toolchain, target, configuration):
-    binary_name = '64Gram'
+    binary_name = 'Telegram'
     app_name = binary_name + '.app'
     apps = {arch: folder / app_name for arch, folder in builds.items()}
     swift_runtime = pathlib.Path('Contents/Frameworks')

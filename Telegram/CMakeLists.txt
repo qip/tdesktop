@@ -3026,8 +3026,9 @@ else()
         set(bundle_identifier "com.tdesktop.Telegram")
     endif()
     set(bundle_entitlements "Telegram.entitlements")
-    if (WIN32)
-        # This fork keeps the Windows binary named Telegram.exe.
+    if (WIN32 OR APPLE)
+        # This fork keeps the Windows binary named Telegram.exe and the macOS
+        # bundle named Telegram.app.
         set(output_name "Telegram")
     else()
         set(output_name "64Gram")

@@ -8,7 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #import <Cocoa/Cocoa.h>
 #include <sys/xattr.h>
 
-NSString *appName = @"64Gram.app";
+NSString *appName = @"Telegram.app";
 NSString *appDir = nil;
 NSString *workDir = nil;
 
@@ -56,6 +56,7 @@ void RemoveQuarantineAttribute(NSString *path) {
 
 void RemoveQuarantineFromBundle(NSString *path) {
 	RemoveQuarantineAttribute(path);
+	RemoveQuarantineAttribute([path stringByAppendingString:@"/Contents/MacOS/Telegram"]);
 	RemoveQuarantineAttribute([path stringByAppendingString:@"/Contents/MacOS/64Gram"]);
 	RemoveQuarantineAttribute([path stringByAppendingString:@"/Contents/Helpers/crashpad_handler"]);
 	RemoveQuarantineAttribute([path stringByAppendingString:@"/Contents/Helpers/TelegramWidgetHelper"]);
@@ -162,7 +163,7 @@ int main(int argc, const char * argv[]) {
 		}
 
 		if (![fileManager fileExistsAtPath:[srcDir stringByAppendingString:appName]]) {
-			appName = @"Telegram.app";
+			appName = @"64Gram.app";
 		}
 		NSString *sourceBundle = [srcDir stringByAppendingString:appName];
 		NSString *oldVersionUpdaterPath = [appDirFull stringByAppendingString:@"/Contents/Frameworks/Updater"];
@@ -172,13 +173,8 @@ int main(int argc, const char * argv[]) {
 			writeLog(@"Failed to restore the staged update helper.");
 			return -1;
 		}
-		BOOL renamed = [appRealName isEqualToString:@"Telegram.app"]
-			&& [fileManager fileExistsAtPath:[sourceBundle stringByAppendingString:@"/Contents/MacOS/64Gram"]];
-		NSString *destination = renamed ? [appDir stringByAppendingString:@"64Gram.app"] : appDirFull;
-		if (renamed && [fileManager fileExistsAtPath:destination]) {
-			writeLog(@"Cannot rename the bundle: 64Gram.app already exists.");
-			return -1;
-		}
+		// Keep the running bundle's name, Telegram.app by default, whichever
+		// name the update package uses.
 		NSString *prepared = [appDir stringByAppendingString:
 			[NSString stringWithFormat:@".64Gram-update-%@.app", [[NSUUID UUID] UUIDString]]];
 		NSError *error = nil;
@@ -193,13 +189,6 @@ int main(int argc, const char * argv[]) {
 			writeLog([@"Could not install the new bundle: " stringByAppendingString:[error description]]);
 			[fileManager removeItemAtPath:prepared error:nil];
 			return -1;
-		}
-		if (renamed) {
-			if ([fileManager moveItemAtPath:appDirFull toPath:destination error:&error]) {
-				appRealName = @"64Gram.app";
-			} else {
-				writeLog([@"Could not rename the installed bundle: " stringByAppendingString:[error description]]);
-			}
 		}
 		delFolder();
 	}
