@@ -389,7 +389,21 @@ QString objc_documentsPath() {
 QString objc_appDataPath() {
 	NSURL *url = [[NSFileManager defaultManager] URLForDirectory:NSApplicationSupportDirectory inDomain:NSUserDomainMask appropriateForURL:nil create:YES error:nil];
 	if (url) {
-		return QString::fromUtf8([[url path] fileSystemRepresentation]) + '/' + AppName.utf16() + '/';
+		const auto base = QString::fromUtf8([[url path] fileSystemRepresentation]) + '/';
+
+		// Before the rename to 64Gram the folder was "Telegram Desktop"
+		// (or "64Gram Desktop"): if there is data there, keep using it,
+		// or the session is lost.
+		for (const auto &name : { u"Telegram Desktop"_q, u"64Gram Desktop"_q }) {
+			const auto legacy = base + name + '/';
+			const auto settings = legacy + u"tdata/settings"_q;
+			if (QFile::exists(settings + '0')
+				|| QFile::exists(settings + '1')
+				|| QFile::exists(settings + 's')) {
+				return legacy;
+			}
+		}
+		return base + AppName.utf16() + '/';
 	}
 	return QString();
 }

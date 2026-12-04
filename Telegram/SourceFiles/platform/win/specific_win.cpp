@@ -240,6 +240,18 @@ QString psAppDataPath() {
 	WCHAR wstrPath[maxFileLen];
 	if (GetEnvironmentVariable(L"APPDATA", wstrPath, maxFileLen)) {
 		QDir appData(QString::fromStdWString(std::wstring(wstrPath)));
+
+#ifndef OS_WIN_STORE
+		// Before the rename to 64Gram the folder was "64Gram Desktop": if
+		// there is data there, keep using it, or the session is lost.
+		const auto legacy = appData.absolutePath() + u"/64Gram Desktop/"_q;
+		const auto settings = legacy + u"tdata/settings"_q;
+		if (QFile::exists(settings + '0')
+			|| QFile::exists(settings + '1')
+			|| QFile::exists(settings + 's')) {
+			return legacy;
+		}
+#endif // !OS_WIN_STORE
 		return appData.absolutePath() + '/' + AppName.utf16() + '/';
 	}
 	return QString();
