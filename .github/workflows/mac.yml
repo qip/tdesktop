@@ -160,7 +160,7 @@ jobs:
           retention-days: 1
 
       - name: Publish to the rolling dev build.
-        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
