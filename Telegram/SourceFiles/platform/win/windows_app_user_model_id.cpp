@@ -345,9 +345,12 @@ bool checkInstalled(QString path = {}) {
 		}
 	}
 
-	const auto installed = u"64Gram/64Gram.lnk"_q;
+	// The installer puts the shortcut in the "64Gram Desktop" group.
+	const auto installed = u"64Gram Desktop/64Gram.lnk"_q;
+	const auto renamed = u"64Gram/64Gram.lnk"_q;
 	const auto old = u"Telegram Win (Unofficial)/Telegram.lnk"_q;
 	return validateShortcutAt(path + installed)
+		|| validateShortcutAt(path + renamed)
 		|| validateShortcutAt(path + old);
 }
 

@@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "mainwindow.h"
 
 #include <QtCore/QCoreApplication>
+#include <QtCore/QDir>
 #include <QtCore/QStandardPaths>
 #include <QtGui/QDesktopServices>
 #include <QtWidgets/QApplication>
@@ -225,7 +226,18 @@ QString DefaultDownloadPathFolder(not_null<Main::Session*> session) {
 #if OS_MAC_STORE
 	return u"Telegram Lite"_q;
 #else // OS_MAC_STORE
-	return session->supportMode() ? u"Tsupport Desktop"_q : AppName.utf16();
+	if (session->supportMode()) {
+		return u"Tsupport Desktop"_q;
+	}
+	// Before the rename to 64Gram the folder was "64Gram Desktop": keep
+	// downloading there while it exists.
+	const auto legacy = u"64Gram Desktop"_q;
+	const auto downloads = QStandardPaths::writableLocation(
+		QStandardPaths::DownloadLocation);
+	if (!downloads.isEmpty() && QDir(downloads + '/' + legacy).exists()) {
+		return legacy;
+	}
+	return AppName.utf16();
 #endif // OS_MAC_STORE
 }
 
