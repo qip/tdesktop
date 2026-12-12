@@ -2174,6 +2174,9 @@ win:
     echo pub use ::tmath_c;>> src\\lib.rs
     echo pub use ::tmarkdown_c;>> src\\lib.rs
     cargo add --path ..\\tlottie --features c-api
+    rem wallet-engine pins the yanked serde 1.0.229, which cargo only
+    rem takes from a lockfile: add it on top of wallet-engine's own lock.
+    copy /Y ..\\wallet-engine\\Cargo.lock Cargo.lock
     cargo add --path ..\\wallet-engine
     cargo add --path ..\\tinyasr --features c-api
     cargo add --path ..\\tinylid --features c-api
@@ -2215,6 +2218,9 @@ mac:
     cd tdesktop_rust
     printf 'pub use ::tlottie;\\npub use ::wallet_engine;\\npub use ::tinyasr;\\npub use ::tinylid;\\npub use ::tmath_c;\\npub use ::tmarkdown_c;\\n' > src/lib.rs
     cargo add --path ../tlottie --features c-api
+    # wallet-engine pins the yanked serde 1.0.229, which cargo only
+    # takes from a lockfile: add it on top of wallet-engine's own lock.
+    cp ../wallet-engine/Cargo.lock Cargo.lock
     cargo add --path ../wallet-engine
     cargo add --path ../tinyasr --features c-api
     cargo add --path ../tinylid --features c-api
