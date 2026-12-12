@@ -540,13 +540,11 @@ void FillMuteMenu(
 				auto item = base::make_unique_q<IconWithText>(
 					menu->menu(),
 					st,
-					Ui::Menu::CreateAction(
-						menu->menu().get(),
-						tr::lng_soft_mute_menu_duration_any(
-							tr::now,
-							lt_duration,
-							Ui::FormatMuteFor(softMuteFor)),
-						callback),
+					tr::lng_soft_mute_menu_duration_any(
+						tr::now,
+						lt_duration,
+						Ui::FormatMuteFor(softMuteFor)),
+					callback,
 					&st::menuIconMuteForAny,
 					&st::menuIconMuteForAny);
 				item->setData(Ui::FormatMuteForTiny(softMuteFor), iconTextPosition);
