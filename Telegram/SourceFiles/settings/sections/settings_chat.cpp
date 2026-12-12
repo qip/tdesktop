@@ -39,6 +39,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "settings/sections/settings_main.h"
 #include "settings/sections/settings_privacy_security.h"
 #include "settings/sections/settings_shortcuts.h"
+#include "settings/sections/settings_silent_send.h"
 #include "settings/settings_builder.h"
 #include "settings/settings_common_session.h"
 #include "storage/localstorage.h"
@@ -56,6 +57,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/toast/toast.h"
 #include "ui/widgets/fields/input_field.h"
 #include "ui/widgets/menu/menu_add_action_callback.h"
+#include "ui/widgets/menu/menu_item_base.h"
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/checkbox.h"
 #include "ui/widgets/color_editor.h"
@@ -80,8 +82,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_menu_icons.h"
 #include "styles/style_settings.h"
 #include "styles/style_window.h"
-
-#include <QAction>
 
 namespace Settings {
 namespace {
@@ -240,7 +240,7 @@ Ui::RpWidget *ColorsPalette::Button::widget() const {
 
 void ColorsPalette::Button::paint() {
 	auto p = QPainter(&_widget);
-	PainterHighQualityEnabler hq(p);
+	auto hq = PainterHighQualityEnabler(p);
 
 	if (_colors.size() == 1) {
 		PaintRoundColorButton(
@@ -521,7 +521,7 @@ void BackgroundRow::paintEvent(QPaintEvent *e) {
 		p.setBrush(st::radialBg);
 
 		{
-			PainterHighQualityEnabler hq(p);
+			auto hq = PainterHighQualityEnabler(p);
 			p.drawEllipse(inner);
 		}
 
@@ -655,7 +655,7 @@ void BackgroundRow::updateImage() {
 			return result;
 		}
 		auto p = QPainter(&result);
-		PainterHighQualityEnabler hq(p);
+		auto hq = PainterHighQualityEnabler(p);
 		const auto w = prepared.width();
 		const auto h = prepared.height();
 		const auto s = std::min(w, h);
@@ -796,6 +796,15 @@ void BuildThemeSettingsSection(SectionBuilder &builder) {
 			.id = u"chat/font"_q,
 			.title = tr::lng_settings_font_family(tr::now),
 			.keywords = { u"font"_q, u"family"_q, u"text"_q },
+			.icon = { &st::menuIconFont },
+		};
+	});
+
+	builder.add(nullptr, [] {
+		return SearchEntry{
+			.id = u"chat/monospace-font"_q,
+			.title = tr::lng_settings_monospace_font(tr::now),
+			.keywords = { u"font"_q, u"monospace"_q, u"code"_q },
 			.icon = { &st::menuIconFont },
 		};
 	});
@@ -1056,7 +1065,6 @@ void BuildSensitiveContentSection(SectionBuilder &builder) {
 
 void BuildArchiveSection(SectionBuilder &builder) {
 	const auto controller = builder.controller();
-	const auto showOther = builder.showOther();
 	const auto session = builder.session();
 
 	builder.addSkip();
@@ -1554,7 +1562,7 @@ void SetupMessages(
 				value,
 				text,
 				st::settingsSendType),
-			st::settingsSendTypePadding);
+			st::settingsSendKeyPadding);
 	};
 	const auto sendEnter = addSend(
 		SendByType::Enter,
@@ -1565,11 +1573,21 @@ void SetupMessages(
 			{ .radius = st::boxRadius },
 		} });
 	}
-	addSend(
+	const auto sendModified = addSend(
 		SendByType::CtrlEnter,
 		(Platform::IsMac()
 			? tr::lng_settings_send_cmdenter(tr::now)
 			: tr::lng_settings_send_ctrlenter(tr::now)));
+
+	SetupSilentSendToggle(
+		inner,
+		sendEnter,
+		sendModified,
+		Core::App().settings().sendSilentByDefault(),
+		[](bool silent) {
+			Core::App().settings().setSendSilentByDefault(silent);
+			Core::App().saveSettingsDelayed();
+		});
 
 	groupSend->setChangedCallback([=](SendByType value) {
 		Core::App().settings().setSendSubmitWay(value);
@@ -2555,62 +2573,93 @@ void SetupThemeSettings(
 		}
 	}
 
-	const auto family = container->lifetime().make_state<
-		rpl::variable<QString>
-	>(settings->customFontFamily());
-	auto label = family->value() | rpl::map([](QString family) {
-		return family.isEmpty()
-			? tr::lng_font_default(tr::now)
-			: (family == style::SystemFontTag())
-			? tr::lng_font_system(tr::now)
-			: family;
-	});
-	const auto fontButton = AddButtonWithLabel(
-		container,
-		tr::lng_settings_font_family(),
-		std::move(label),
-		st::settingsButton,
-		{ &st::menuIconFont });
-	const auto themeLifetime = container->lifetime().make_state<
-		rpl::lifetime
-	>();
-	fontButton->setClickedCallback([=] {
-		const auto save = [=](QString chosen) {
-			*family = chosen;
-			settings->setCustomFontFamily(chosen);
-			Local::writeSettings();
-			Core::Restart();
+	for (const auto monospace : { false, true }) {
+		struct State {
+			rpl::variable<Ui::FontSelection> font;
+			rpl::lifetime themeLifetime;
 		};
-
-		// Not container->lifetime(): that outlives the box, so every tap
-		// left another dead background subscription behind in it.
-		themeLifetime->destroy();
-		const auto theme = std::shared_ptr<Ui::ChatTheme>(
-			Window::Theme::DefaultChatThemeOn(*themeLifetime));
-		const auto generateBg = [=] {
-			const auto size = st::boxWidth;
-			const auto ratio = style::DevicePixelRatio();
-			auto result = QImage(
-				QSize(size, size) * ratio,
-				QImage::Format_ARGB32_Premultiplied);
-			auto p = QPainter(&result);
-			Window::SectionWidget::PaintBackground(
-				p,
-				theme.get(),
-				QSize(size, size * 3),
-				QRect(0, 0, size, size));
-			p.end();
-
-			return result;
-		};
-		controller->show(
-			Box(Ui::ChooseFontBox, generateBg, family->current(), save));
-	});
-	if (highlights) {
-		highlights->push_back({
-			u"chat/font"_q,
-			{ fontButton.get(), { .rippleShape = true } },
+		const auto state = container->lifetime().make_state<State>(State{
+			.font = Ui::FontSelection{
+				.family = monospace
+					? settings->customMonospaceFontFamily()
+					: settings->customFontFamily(),
+				.style = monospace
+					? settings->customMonospaceFontStyle()
+					: settings->customFontStyle(),
+			},
 		});
+		auto label = state->font.value(
+		) | rpl::map([](const Ui::FontSelection &font) {
+			const auto family = font.family.isEmpty()
+				? tr::lng_font_default(tr::now)
+				: (font.family == style::SystemFontTag())
+				? tr::lng_font_system(tr::now)
+				: font.family;
+			return font.style.isEmpty()
+				? family
+				: tr::lng_font_family_style(
+					tr::now,
+					lt_family,
+					family,
+					lt_style,
+					font.style);
+		});
+		const auto fontButton = AddButtonWithLabel(
+			container,
+			monospace
+				? tr::lng_settings_monospace_font()
+				: tr::lng_settings_font_family(),
+			std::move(label),
+			st::settingsButton,
+			{ &st::menuIconFont });
+		fontButton->setClickedCallback([=] {
+			const auto save = [=](Ui::FontSelection chosen) {
+				state->font = chosen;
+				if (monospace) {
+					settings->setCustomMonospaceFontFamily(chosen.family);
+					settings->setCustomMonospaceFontStyle(chosen.style);
+				} else {
+					settings->setCustomFontFamily(chosen.family);
+					settings->setCustomFontStyle(chosen.style);
+				}
+				Local::writeSettings();
+				Core::Restart();
+			};
+
+			// Not container->lifetime(): that outlives the box, so every tap
+			// left another dead background subscription behind in it.
+			state->themeLifetime.destroy();
+			const auto theme = std::shared_ptr<Ui::ChatTheme>(
+				Window::Theme::DefaultChatThemeOn(state->themeLifetime));
+			const auto generateBg = [=] {
+				const auto size = st::boxWidth;
+				const auto ratio = style::DevicePixelRatio();
+				auto result = QImage(
+					QSize(size, size) * ratio,
+					QImage::Format_ARGB32_Premultiplied);
+				auto p = QPainter(&result);
+				Window::SectionWidget::PaintBackground(
+					p,
+					theme.get(),
+					QSize(size, size * 3),
+					QRect(0, 0, size, size));
+				p.end();
+
+				return result;
+			};
+			controller->show(Box(
+				Ui::ChooseFontBox,
+				generateBg,
+				state->font.current(),
+				save,
+				monospace));
+		});
+		if (highlights) {
+			highlights->push_back({
+				monospace ? u"chat/monospace-font"_q : u"chat/font"_q,
+				{ fontButton.get(), { .rippleShape = true } },
+			});
+		}
 	}
 
 	Ui::AddSkip(container, st::settingsCheckboxesSkip);

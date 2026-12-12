@@ -36,6 +36,9 @@ https://github.com/TDesktop-x64/tdesktop/blob/dev/LEGAL
 #include "storage/localstorage.h"
 #include "data/data_session.h"
 #include "main/main_session.h"
+#include "main/main_account.h"
+#include "main/main_domain.h"
+#include "data/data_folder.h"
 #include "layout/layout_item_base.h"
 #include "facades.h"
 #include "styles/style_settings.h"
@@ -43,6 +46,22 @@ https://github.com/TDesktop-x64/tdesktop/blob/dev/LEGAL
 #include "api/api_blocked_peers.h"
 
 namespace Settings {
+	namespace {
+
+		// The chat list caches painted rows.
+		void RepaintArchive() {
+			for (const auto &[index, account] : Core::App().domain().accounts()) {
+				const auto session = account->maybeSession();
+				const auto archive = session
+					? session->data().folderLoaded(Data::Folder::kId)
+					: nullptr;
+				if (archive) {
+					archive->updateChatListEntry();
+				}
+			}
+		}
+
+	} // namespace
 
 	void Enhanced::SetupEnhancedNetwork(not_null<Ui::VerticalLayout *> container) {
 		const auto wrap = container->add(
@@ -675,6 +694,21 @@ namespace Settings {
 
 		AddButtonWithIcon(
 				container,
+				tr::lng_settings_exclude_archive_unread(),
+				st::settingsButtonNoIcon
+		)->toggleOn(
+				rpl::single(GetEnhancedBool("exclude_archive_unread"))
+		)->toggledValue(
+		) | rpl::filter([](bool enabled) {
+			return (enabled != GetEnhancedBool("exclude_archive_unread"));
+		}) | rpl::on_next([=](bool enabled) {
+			SetEnhancedValue("exclude_archive_unread", enabled);
+			EnhancedSettings::Write();
+			Core::App().domain().notifyUnreadBadgeChanged();
+		}, container->lifetime());
+
+		AddButtonWithIcon(
+				container,
 				rpl::single(QString("Unlimited Pinned Chats")),
 				st::settingsButtonNoIcon
 		)->toggleOn(
@@ -690,6 +724,21 @@ namespace Settings {
 			controller->session().data().notifyPinnedLimitChanged();
 		}, container->lifetime());
 
+		AddButtonWithIcon(
+				container,
+				tr::lng_settings_hide_archive_unread(),
+				st::settingsButtonNoIcon
+		)->toggleOn(
+				rpl::single(GetEnhancedBool("hide_archive_unread"))
+		)->toggledValue(
+		) | rpl::filter([](bool enabled) {
+			return (enabled != GetEnhancedBool("hide_archive_unread"));
+		}) | rpl::on_next([=](bool enabled) {
+			SetEnhancedValue("hide_archive_unread", enabled);
+			EnhancedSettings::Write();
+			Core::App().domain().notifyUnreadBadgeChanged();
+			RepaintArchive();
+		}, container->lifetime());
 
 		AddSkip(container);
 	}

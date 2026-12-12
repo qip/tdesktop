@@ -28,6 +28,9 @@ constexpr auto kInitialVideoQuality = 480; // Start with SD.
 constexpr auto kMinIvZoom = 25;
 constexpr auto kMaxIvZoom = 400;
 constexpr auto kLanguageCodesFormat = qint32(1);
+constexpr auto kMonospaceFontFamilyKey = "monospace-font-family";
+constexpr auto kFontStyleKey = "font-style";
+constexpr auto kMonospaceFontStyleKey = "monospace-font-style";
 
 [[nodiscard]] QString SerializeLanguage(QLocale::Language language) {
 	return (language > QLocale::C)
@@ -407,13 +410,16 @@ QByteArray Settings::serialize() const {
 		+ sizeof(qint32) // _mediaGridZoomStep
 		+ sizeof(qint32) // _pullToNextChannel
 		+ sizeof(qint32) // _chatFiltersTabsMode
-		+ sizeof(qint32)		+ sizeof(qint32)		+ ranges::accumulate(
+		+ sizeof(qint32)
+		+ sizeof(qint32)
+		+ ranges::accumulate(
 			skipTranslationLanguageCodes,
 			0,
 			[](int sum, const QString &code) {
 				return sum + Serialize::stringSize(code);
 			})
-		+ Serialize::stringSize(translateToCode);
+		+ Serialize::stringSize(translateToCode)
+		+ sizeof(qint32); // _sendSilentByDefault
 
 	auto result = QByteArray();
 	result.reserve(size);
@@ -599,7 +605,7 @@ QByteArray Settings::serialize() const {
 		for (const auto &code : skipTranslationLanguageCodes) {
 			stream << code;
 		}
-		stream << translateToCode;
+		stream << translateToCode << qint32(_sendSilentByDefault ? 1 : 0);
 	}
 
 	Ensures(result.size() == size);
@@ -744,6 +750,7 @@ void Settings::addFromSerialized(
 		: 0;
 	qint32 usePlatformTranslation = _usePlatformTranslation ? 1 : 0;
 	qint32 systemTextReplace = _systemTextReplace.current() ? 1 : 0;
+	auto sendSilentByDefault = qint32(0);
 	qint32 languageCodesFormat = 0;
 	QStringList skipTranslationLanguageCodes;
 	QString translateToCode;
@@ -1179,6 +1186,10 @@ void Settings::addFromSerialized(
 				}
 			}
 		}
+		if (languageCodesFormat == kLanguageCodesFormat
+			&& !tailStream.atEnd()) {
+			tailStream >> sendSilentByDefault;
+		}
 	}
 	if (stream.status() != QDataStream::Ok) {
 		LOG(("App Error: "
@@ -1488,6 +1499,7 @@ void Settings::addFromSerialized(
 	_chatFiltersHorizontal = (chatFiltersHorizontal == 1);
 	_quickDialogAction = Dialogs::Ui::QuickDialogAction(quickDialogAction);
 	_notificationsVolume = notificationsVolume;
+	_sendSilentByDefault = (sendSilentByDefault == 1);
 }
 
 void Settings::clearPref(std::string_view key) {
@@ -1575,6 +1587,30 @@ void Settings::writePrefImpl<QByteArray>(
 		std::string_view key,
 		QByteArray value) {
 	writePrefGeneric(key, value);
+}
+
+QString Settings::customFontStyle() {
+	return QString::fromUtf8(readPref<QByteArray>(kFontStyleKey));
+}
+
+void Settings::setCustomFontStyle(const QString &value) {
+	writePref<QByteArray>(kFontStyleKey, value.toUtf8());
+}
+
+QString Settings::customMonospaceFontStyle() {
+	return QString::fromUtf8(readPref<QByteArray>(kMonospaceFontStyleKey));
+}
+
+void Settings::setCustomMonospaceFontStyle(const QString &value) {
+	writePref<QByteArray>(kMonospaceFontStyleKey, value.toUtf8());
+}
+
+QString Settings::customMonospaceFontFamily() {
+	return QString::fromUtf8(readPref<QByteArray>(kMonospaceFontFamilyKey));
+}
+
+void Settings::setCustomMonospaceFontFamily(const QString &value) {
+	writePref<QByteArray>(kMonospaceFontFamilyKey, value.toUtf8());
 }
 
 QString Settings::getSoundPath(const QString &key) const {
@@ -1881,6 +1917,7 @@ void Settings::resetOnLastLogout() {
 	_lastSeenWarningSeen = false;
 	_sendFilesWay = Ui::SendFilesWay();
 	//_sendSubmitWay = Ui::InputSubmitSettings::Enter;
+	_sendSilentByDefault = false;
 	_soundOverrides = {};
 
 	_noWarningExtensions.clear();

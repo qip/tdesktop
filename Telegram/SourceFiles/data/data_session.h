@@ -414,6 +414,7 @@ public:
 	void requestViewRepaint(not_null<const ViewElement*> view, QRect r = QRect());
 	[[nodiscard]] rpl::producer<RequestViewRepaint> viewRepaintRequest() const;
 	void requestItemResize(not_null<const HistoryItem*> item);
+	void requestVoiceMessagesResize();
 	[[nodiscard]] rpl::producer<not_null<const HistoryItem*>> itemResizeRequest() const;
 	void requestViewResize(not_null<ViewElement*> view);
 	[[nodiscard]] rpl::producer<not_null<ViewElement*>> viewResizeRequest() const;
@@ -1067,6 +1068,10 @@ private:
 
 	int computeUnreadBadge(const Dialogs::UnreadState &state) const;
 	bool computeUnreadBadgeMuted(const Dialogs::UnreadState &state) const;
+	[[nodiscard]] Dialogs::UnreadState unreadBadgeState() const;
+	[[nodiscard]] Dialogs::UnreadState unreadBadgeStateIgnoreOne(
+		Dialogs::Key key) const;
+	[[nodiscard]] Dialogs::UnreadState archiveOnlyUnreadState() const;
 
 	void applyDialog(Folder *requestFolder, const MTPDdialog &data);
 	void applyDialog(
